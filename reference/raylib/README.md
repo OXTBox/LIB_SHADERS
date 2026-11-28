@@ -53,7 +53,7 @@ raylib's low-level GL layer (the bridge lacks most); gui = raygui sliders.
 | shaders_cel_shading | cel(.vs) outline_hull(.vs) | rlgl 3 | toon + outline hull: a Vector/Lean look in 3D |
 | shaders_raymarching_rendering | raymarching | - | LIB_RAYCAST's cousin on the GPU |
 | shaders_mesh_instancing | lighting lighting_instancing.vs | rlgl 1 | many copies of one mesh (city, crowds) |
-| shaders_lights_bloom | lights_bloom(.vs) lights_bloom_post | rlgl 1 | glowing lights in 3D (Photon Ball, Tron-like) |
+| shaders_lights_bloom | lights_bloom(.vs) lights_bloom_post | rlgl 1 | glowing lights in 3D (Photon Ball, neon) |
 | shaders_vertex_displacement | vertex_displacement(.vs) | rlgl 5 | moving terrain |
 | shaders_lightmap_rendering | lightmap(.vs) | rlgl 6 | baked light |
 | shaders_hot_reloading | reload | rlgl 2 | edit a shader while it runs: a tool for us |
