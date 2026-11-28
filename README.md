@@ -10,4 +10,4 @@ scale (Priority Tube, top bubble: our version of the stack scaleFactor), so the 
 - `reference/` notes and examples kept for reference (licence named on each)
 - `PLAN.md`    the steps
 
-Licence: shader files MIT (they are not xTalk); any xTalk library here GPL-3.0, as our other LIBs.
+Licence: shader files MIT (they are not xTalk; see `LICENSE`, Copyright (c) 2026 xAction); any xTalk library here GPL-3.0, as our other LIBs.
