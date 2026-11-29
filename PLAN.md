@@ -1,4 +1,4 @@
-# LIB_SHADERS plan (steps 1, 3, 4 done 27 Nov on branch shaders, x1-09; step 2 waits for LiveCode)
+# LIB_SHADERS plan (steps 1-4 done: 1, 3, 4 on 27 Nov; step 2, LiveCode's pixels, measured 28 Nov evening)
 
 What the owner saw (26 Nov): the Python windows have none of the aura and blur that LiveCode shows.
 
@@ -34,5 +34,12 @@ Step 3: shaders/blur.fs (gaussian, one direction a pass), glow.fs (outer glow, d
 inner.fs (inner glow, inner shadow). One texture per object (its shape) + one blur per effect, made again only when
 its look changes. Step 4: a stack without effects loads no shader and makes no texture (measured: same frame time).
 
-Not done: blendMode, knockout, range, filter kinds (one gaussian for all). Step 5 (xt3d) and 6 (Priority Tube's
+## Done 28 Nov evening (x1-09 step 2, branch effect-pixels here and in xtalk_py)
+
+Measured in LiveCode 9.6.3 with a window (the xt3d bench): xtalk_py docs/LIVECODE_FACTS.md "Graphic effects".
+blur.fs takes LiveCode's sigma; new grow.fs (spread grows the shape, hard round edge; inner effects shrink it);
+glow.fs knocks out under a translucent object; the spread remap left glow.fs and inner.fs. Filter kinds and range
+draw the same in LiveCode, so one gaussian is right. 26 probe cells: mean 0.12 of 255 from LiveCode's pictures.
+
+Not done (27 Nov list): blendMode, knockout, range, filter kinds (one gaussian for all). Step 5 (xt3d) and 6 (Priority Tube's
 glass) not started.
