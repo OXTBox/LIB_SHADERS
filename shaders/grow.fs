@@ -1,7 +1,7 @@
 #version 330
 // grow.fs - a shape grown (or shrunk) by a round distance, before the blur. MIT licence.
 // LiveCode's spread (measured 28 Nov 2026): the shape grows by 1.1 * size * spread - 2 pixels, then blurs less.
-// erode = 1 shrinks it instead (the inner effects: their glow comes in from the edge).
+// erode = 1 shrinks it instead (not used: LiveCode grows the shape for the inner effects too, measured 28 Nov).
 in vec2 fragTexCoord;
 in vec4 fragColor;
 uniform sampler2D texture0;

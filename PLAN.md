@@ -37,9 +37,9 @@ its look changes. Step 4: a stack without effects loads no shader and makes no t
 ## Done 28 Nov evening (x1-09 step 2, branch effect-pixels here and in xtalk_py)
 
 Measured in LiveCode 9.6.3 with a window (the xt3d bench): xtalk_py docs/LIVECODE_FACTS.md "Graphic effects".
-blur.fs takes LiveCode's sigma; new grow.fs (spread grows the shape, hard round edge; inner effects shrink it);
+blur.fs takes LiveCode's sigma; new grow.fs (spread grows the shape, hard round edge, for every effect);
 glow.fs knocks out under a translucent object; the spread remap left glow.fs and inner.fs. Filter kinds and range
-draw the same in LiveCode, so one gaussian is right. 26 probe cells: mean 0.12 of 255 from LiveCode's pictures.
+draw the same in LiveCode, so one gaussian is right. 29 probe cells: mean 0.13 of 255 from LiveCode's pictures.
 
 Not done (27 Nov list): blendMode, knockout, range, filter kinds (one gaussian for all). Step 5 (xt3d) and 6 (Priority Tube's
 glass) not started.
