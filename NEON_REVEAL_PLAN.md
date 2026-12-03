@@ -52,8 +52,9 @@ with the camera (`GetWorldToScreen`).
 
 ## On each engine
 - **xRay (xt3d bench, standalone players): the full effect.** Steps 1-3 below.
-- **The Python engine (xtalk_py):** the bench host runs there with the same xt3d calls (the shader examples already
-  run), so the GIF Log records the neon reveal with no extra work: that is the "xt3d + shader" GIF version.
+- **The Python engine (xtalk_py):** it runs the same bench script, but the frame drawing `xbDrawGame` has a native
+  Python twin for speed (xtalk_py xtalk/native/xt3d_testbench_host.py), so the pass goes there too (same xt3d calls,
+  same numbers), checked against the xTalk path. Then the GIF Log records the "xt3d + shader" version.
 - **The LiveCode engine (XT, Game Player): no shaders.** A simple stand-in: the glow switches on at the end of the
   reveal and its opacity climbs in 4 steps over half a second (re-styling every graphic is slow, so only 4 times).
   Or nothing at all in XT. **His call.**
@@ -64,8 +65,8 @@ with the camera (`GetWorldToScreen`).
 2. xRay: the pass in the bench host's shrink step; `Neon.Reveal pProgress, pWipe`, `Neon.Glow pOn, pStrength`;
    the player's screen spot. Same picture as before when off (checked by hash). 60
 3. LIB_LOADING_SCREEN: `Loading.SetGlow`, `Loading.Wipe`; tests t-cases for both engines. 30
-4. Python check: three games recorded with `gif_log.py` (a `neon:` setting in the settings file), next to the
-   same games without. 45
+4. Python: the same pass in the native `xbDrawGame` twin, checked against the xTalk handler; three games recorded
+   with `gif_log.py` (a `neon:` setting in the settings file), next to the same games without. 90
 5. XT stand-in (only if he wants it). 45
 Then f1-07: a neon setting per game and the galleries recorded again.
 
