@@ -1,0 +1,76 @@
+# Neon glow revealed on level change (tube f1-06): the plan
+
+His ask (2 Dec night): reveal the Vibecode glow procedurally, like the loading screen's level reveal, with standard
+video gradient wipes in a shader that turn the glow on over time and space. His question "would that be cheating?":
+no. A luma wipe is a classic transition; it is honest as long as the GIF pages say "xt3d + shader" for that version.
+PLAN ONLY: nothing is built until his look. Then f1-07 (neon pass on every game + record again) uses it.
+
+## What is there today
+- **Glow in the LiveCode engine (XT, the Game Player):** `sView["glow"]` (presets Vectrex, 1983) puts LiveCode's
+  outerGlow on every 3D graphic (size 3-4, opacity 160-200, gaussian). It costs speed; styled once a graphic.
+- **Glow in xRay (the xt3d bench and players):** none of its own. The frame is drawn into a big render texture
+  (`sBig`, supersampled), then shrunk into `sTarget` with one `xt3d_DrawTexturePro`, then copied into image "view"
+  (xt3d_testBench_lib_mcp, the game frame path ~ lines 783-834 and 1871-1934).
+- **The level reveal (LIB_LOADING_SCREEN):** `Loading.Reveal pMS` works out every frame how far the reveal has got
+  (0 to 1, quick first and slow at the end) and calls `Scene.SetReveal`: the lines grow outward from the player.
+  Styles: grow, dash, fade, none.
+- **Shaders in xTalk:** `xt3d_LoadShader`, `xt3d_BeginShaderMode`, `xt3d_SetShaderValue...` work (the raylib
+  examples `shaders_lights_bloom`, `shaders_simple_mask`, `shaders_postprocessing` run in xTalk and in Python).
+  LIB_SHADERS has `blur.fs` and `glow.fs` (made for the Python window's LiveCode effects).
+
+## The idea
+One extra pass where xRay already shrinks the picture: instead of copying `sBig` straight into `sTarget`, draw it
+through a **neon shader**:
+
+    picture  = the frame as drawn now
+    glow     = the bright lines blurred (two blur passes at half size, LIB_SHADERS blur.fs)
+    wipe     = a grey value 0..1 for every pixel (the wipe pattern, below)
+    shown    = picture + glow * strength * smoothstep(progress - soft, progress, wipe)
+
+`progress` goes 0 -> 1 during the reveal, so the glow sweeps in along the wipe; after the reveal it stays at 1 (the
+glow fully on) or goes back to the game's own setting. Each line glows in its own colour (the blur of the picture),
+so no per-object work and no slowdown of the xTalk side: it is all on the graphics card.
+
+## The wipes (made in the shader, no picture files needed; his own wipe pictures can come later)
+| wipe | what you see | grey value |
+|---|---|---|
+| radial (default) | the glow rings out from the player, like the reveal's lines | distance from the player's spot on screen |
+| clock | a hand sweeps round | the angle around the middle |
+| diamonds | a field of diamonds that open | distance in "taxi" steps from a grid of centres |
+| noise | sparkles fill in at random | a fixed noise pattern (same every run: GIFs stay the same) |
+| bars / linear | a curtain from left (or top) | x (or y) |
+
+The player's spot on screen: the reveal already knows the player's object (`Loading.PlayerKey`); xRay projects it
+with the camera (`GetWorldToScreen`).
+
+## How a level change sets it off
+- `Loading.Reveal` already has the progress each frame. It gets one more call: `Loading.SetGlow tU`, which calls the
+  host's `Neon.Reveal pProgress, pWipe` in a `try` (an engine without it carries on, as `Scene.SetReveal` does).
+- `Loading.Style` stays the lines' style; a new optional `Loading.Wipe pName` (radial, clock, diamonds, noise, bars)
+  picks the wipe. A game that says nothing gets radial.
+- Every game already changes level through `Loading.Go` / `<Prefix>.GoLevel`, so every game gets it at once.
+
+## On each engine
+- **xRay (xt3d bench, standalone players): the full effect.** Steps 1-3 below.
+- **The Python engine (xtalk_py):** the bench host runs there with the same xt3d calls (the shader examples already
+  run), so the GIF Log records the neon reveal with no extra work: that is the "xt3d + shader" GIF version.
+- **The LiveCode engine (XT, Game Player): no shaders.** A simple stand-in: the glow switches on at the end of the
+  reveal and its opacity climbs in 4 steps over half a second (re-styling every graphic is slow, so only 4 times).
+  Or nothing at all in XT. **His call.**
+
+## Steps (Claude's minutes)
+1. `shaders/neon_reveal.fs` (+ a blur at half size) and an example card in the raylib-examples style that shows
+   it on a still picture with the five wipes and a slider for progress. 90
+2. xRay: the pass in the bench host's shrink step; `Neon.Reveal pProgress, pWipe`, `Neon.Glow pOn, pStrength`;
+   the player's screen spot. Same picture as before when off (checked by hash). 60
+3. LIB_LOADING_SCREEN: `Loading.SetGlow`, `Loading.Wipe`; tests t-cases for both engines. 30
+4. Python check: three games recorded with `gif_log.py` (a `neon:` setting in the settings file), next to the
+   same games without. 45
+5. XT stand-in (only if he wants it). 45
+Then f1-07: a neon setting per game and the galleries recorded again.
+
+## Questions for him
+1. Which wipes first? (Suggested: radial as the default, then clock, diamonds, noise.)
+2. After the reveal: does the glow stay on, or go back to the game's own glow setting?
+3. The LiveCode engine (no shaders): the simple stand-in, or nothing?
+4. Strength: a soft halo (like the Vectrex preset) or bright neon tubes?
