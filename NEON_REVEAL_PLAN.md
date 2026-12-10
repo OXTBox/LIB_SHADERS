@@ -98,5 +98,10 @@ player's spot (Meadow Marsh: just under the middle); no player found or first pe
 Costs: xRay ~1-2 ms a frame in the Python engine (GIF log timings). XT: the stand-in turns LiveCode's outerGlow ON in
 every game after a reveal (his answer "stays on") and the glow costs speed there; `Neon.Glow false` in a slow game
 keeps its own setting.
-Not yet: tried by the owner; installed copies (V:) need LIB_SHADERS/shaders packed beside the bench or the pass is
+Glow off = the old picture, PROVEN: NEON_TRY_OFF_12_09_2026-0001 (new code, neon: off) and NEON_TRY_OLDCODE_12_09_2026-0001
+(bridge master + xtalk_py main) give byte-identical GIFs for all 3 games (150 frames each).
+In xRay the glow is on by default for everything the bench plays (games, editor cards, HOWTO windows); gif_log: off
+unless `neon: on`. The GIF logs show the steady glow; the wipe itself is seen in the example (Space) and at each level change.
+Shader files on \\wsl$ are copied to the temp folder before raylib loads them (ISSUES 0054).
+Not yet: the real bench in OXT-Beyond with xt3d (only the Python engine so far); tried by the owner; installed copies (V:) need LIB_SHADERS/shaders packed beside the bench or the pass is
 quietly off there.
