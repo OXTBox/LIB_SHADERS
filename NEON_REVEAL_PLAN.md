@@ -105,3 +105,31 @@ unless `neon: on`. The GIF logs show the steady glow; the wipe itself is seen in
 Shader files on \\wsl$ are copied to the temp folder before raylib loads them (ISSUES 0054).
 Not yet: the real bench in OXT-Beyond with xt3d (only the Python engine so far); tried by the owner; installed copies (V:) need LIB_SHADERS/shaders packed beside the bench or the pass is
 quietly off there.
+
+## 9 Dec 2026 (evening): the owner's look, and the glow panel
+
+The owner, after trying it: "The glow is very subtle as are the wipes, which is fine... the convergence of the bottom
+points that make the upside pyramid player of DodgeTunnel glows very well, while the thin lines further from that
+point are very subtle." His reading is right (measured, the same blur as blur.fs, sigma 2, strength 1.6):
+
+| what | its own brightness at view size | the glow 4 pixels away |
+|---|---|---|
+| a 1-pixel line (drawn at 2x, shrunk: half its light) | 0.50 | 0.022 |
+| a text stroke (4 pixels at 2x) | 1.00 | 0.147 |
+| lines meeting (8 pixels at 2x) | 1.00 | 0.62 |
+
+So a thin line glows ~28 times fainter than where lines meet. Blue looks fainter still: pure blue carries ~11% of
+the eye's brightness (green 59%). The glow is added after everything is drawn (not before the game's objects).
+
+His ask: a setting in the ... menu with a UI for the glow. Built (branches glow-panel in LIB_SCREENS + LIB_DEV,
+neon-reveal in the bridge, Vibecode3D, LIB_SHADERS):
+- ... > Options > Glow... (LIB_SCREENS `Screens.OptionsMenu`, both menus) opens a panel in the view's bottom left
+  corner: GLOW on/off, AMOUNT 25..400%, SIZE 1..6 (the blur), THIN LINES as drawn / brighter, WIPE game's / one of
+  the five; TRY (a reveal now, xRay), DEFAULTS, CLOSE. Kept for every game: LIB_CONFIG section "neon".
+- THIN LINES brighter: neon_bright.fs takes the brightest of the 2 x 2 frame pixels under each view pixel instead of
+  their mix (a 1-pixel line keeps all its light). Off = exactly as before.
+- The user's Off beats a game's own. Game Player (XT, no shaders): GLOW, AMOUNT, SIZE only, through the engine's
+  new `Neon.User pOn, pAmount, pSize`; the stand-in no longer forces the glow on after the user's Off. Only applied
+  when the user has set it (a game's own look stays otherwise).
+- Tests: LIB_SCREENS/tests/t88_glow_panel.txt 25 checks x 2 engines; t83 t84 t85 t87, OXT t84 still pass;
+  test_xt3d 383/383; glow off still byte-identical (NEON_TRY_OFF_12_09_2026-0002 = -0001).

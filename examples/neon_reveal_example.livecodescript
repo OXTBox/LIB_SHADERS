@@ -8,6 +8,7 @@ script "neon_reveal_example"
 -- where the wipe has passed (neon_reveal.fs). The owner's answers (9 Dec 2026): radial wipe first, then clock,
 -- diamonds, noise (bars too); a soft halo like the Vectrex preset; the glow stays on after a reveal.
 -- Keys: 1 radial  2 clock  3 diamonds  4 noise  5 bars     Left / Right: progress     Space: play a reveal
+-- L: thin lines brighter (9 Dec 2026, the glow panel's THIN LINES): the brightest frame pixel, not the mix
 --       G: glow on / off (the plain picture)    drag along the bar at the bottom: progress
 --       Esc or the raylib window's close box ends it; closing this small stack ends it too.
 --
@@ -29,7 +30,7 @@ local sRunning
 -- (the same in every example: start, stop, one frame; the example's own part is below)
 
 on openStack
-   set the title of me to "FOR OWNER | neon reveal - 1-5 wipes, Left/Right or drag = progress, Space plays, G glow, Esc ends"
+   set the title of me to "FOR OWNER | neon reveal - 1-5 wipes, Left/Right or drag = progress, Space plays, G glow, L thin lines, Esc ends"
    set the rect of me to 200,32,700,92
    xtExStart
 end openStack
@@ -126,7 +127,7 @@ constant kPlaySeconds = 1.2
 
 local sBig, sBigTex, sTarget, sGlowA, sGlowB, sGlowATex, sGlowBTex, sCamera
 local sBright, sBlur, sNeon, sLoc
-local sWipe, sProgress, sPlaying, sPlayT, sGlowOn
+local sWipe, sProgress, sPlaying, sPlayT, sGlowOn, sLines
 
 on xtExSetup
    local tU
@@ -146,6 +147,8 @@ on xtExSetup
    put xt3d_LoadShader("", xtExShader("blur.fs")) into sBlur
    put xt3d_LoadShader("", xtExShader("neon_reveal.fs")) into sNeon
    put xt3d_GetShaderLocation(sBright, "background") into sLoc["background"]
+   put xt3d_GetShaderLocation(sBright, "lines") into sLoc["lines"]
+   put xt3d_GetShaderLocation(sBright, "bigTexel") into sLoc["bigTexel"]
    repeat for each item tU in "texel,dir,sigma"
       put xt3d_GetShaderLocation(sBlur, tU) into sLoc[tU]
    end repeat
@@ -157,6 +160,7 @@ on xtExSetup
    put 0.5 into sProgress
    put false into sPlaying
    put true into sGlowOn
+   put false into sLines
    xtExScene      -- the still picture, drawn once
 end xtExSetup
 
@@ -183,6 +187,7 @@ on xtExUpdate
       if xt3d_IsKeyPressed(48 + tK) then put tK - 1 into sWipe     -- keys 1..5
    end repeat
    if xt3d_IsKeyPressed(71) then put not sGlowOn into sGlowOn       -- G
+   if xt3d_IsKeyPressed(76) then put not sLines into sLines         -- L: thin lines brighter (the glow panel's THIN LINES)
    if xt3d_IsKeyPressed(32) then                                    -- Space: a reveal from 0
       put true into sPlaying
       put 0 into sPlayT
@@ -208,6 +213,12 @@ command xtExNeon
    xt3d_BeginTextureMode sGlowA
    xt3d_BeginShaderMode sBright
    xt3d_SetShaderValueFloats sBright, sLoc["background"], 3, 4/255, 6/255, 20/255, 0
+   if sLines then
+      xt3d_SetShaderValueFloats sBright, sLoc["lines"], 1, 1, 0, 0, 0
+   else
+      xt3d_SetShaderValueFloats sBright, sLoc["lines"], 1, 0, 0, 0, 0
+   end if
+   xt3d_SetShaderValueFloats sBright, sLoc["bigTexel"], 2, 1 / (kW * kSample), 1 / (kH * kSample), 0, 0
    xt3d_DrawTexturePro sBigTex, 0,0,kW * kSample,-(kH * kSample), 0,0,kW,kH, 0,0, 0, 255,255,255,255
    xt3d_EndShaderMode
    xt3d_EndTextureMode
@@ -250,8 +261,8 @@ on xtExDraw
    xt3d_DrawRectangleLines 20, kH - 28, kW - 40, 12, 120,120,140,255
    xt3d_DrawRectangle 20, kH - 28, tX - 20, 12, 0,228,255,180
    xt3d_DrawText "wipe " & item (sWipe + 1) of kWipes & "   progress " & format("%.2f", sProgress) & \
-         "   glow " & xtExOnOff(sGlowOn), 20, 12, 20, 230,230,230,255
-   xt3d_DrawText "1-5 wipe   Left/Right or drag the bar: progress   Space: play   G: glow", 20, 36, 16, 150,150,170,255
+         "   glow " & xtExOnOff(sGlowOn) & "   thin lines " & xtExOnOff(sLines), 20, 12, 20, 230,230,230,255
+   xt3d_DrawText "1-5 wipe   Left/Right or drag the bar: progress   Space: play   G: glow   L: thin lines", 20, 36, 16, 150,150,170,255
 end xtExDraw
 
 function xtExOnOff pBool
