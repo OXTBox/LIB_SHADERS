@@ -3,7 +3,7 @@
 His ask (2 Dec night): reveal the Vibecode glow procedurally, like the loading screen's level reveal, with standard
 video gradient wipes in a shader that turn the glow on over time and space. His question "would that be cheating?":
 no. A luma wipe is a classic transition; it is honest as long as the GIF pages say "xt3d + shader" for that version.
-PLAN ONLY: nothing is built until his look. Then f1-07 (neon pass on every game + record again) uses it.
+Plan written 3 Dec; his answers 9 Dec; BUILT 9 Dec (see "What was built" at the end). Then f1-07 (neon pass on every game + record again) uses it.
 
 ## What is there today
 - **Glow in the LiveCode engine (XT, the Game Player):** `sView["glow"]` (presets Vectrex, 1983) puts LiveCode's
@@ -25,7 +25,8 @@ through a **neon shader**:
     picture  = the frame as drawn now
     glow     = the bright lines blurred (two blur passes at half size, LIB_SHADERS blur.fs)
     wipe     = a grey value 0..1 for every pixel (the wipe pattern, below)
-    shown    = picture + glow * strength * smoothstep(progress - soft, progress, wipe)
+    shown    = picture + glow * strength * (1 - smoothstep(p - soft, p, wipe)),  p = progress * (1 + soft)
+    (the first draft had the smoothstep the wrong way round: 1 where the wipe had NOT been)
 
 `progress` goes 0 -> 1 during the reveal, so the glow sweeps in along the wipe; after the reveal it stays at 1 (the
 glow fully on) or goes back to the game's own setting. Each line glows in its own colour (the blur of the picture),
@@ -82,3 +83,20 @@ Then f1-07: a neon setting per game and the galleries recorded again.
 3. LiveCode engine (XT, Game Player): the SIMPLE STAND-IN (glow switches on at the end of the reveal, opacity in 4 steps). Step 5 is in.
 4. Strength: SOFT, like the Vectrex preset (a soft halo, not bright neon tubes).
 Building now: steps 1-5 on branch neon-reveal (LIB_SHADERS) and same-named branches where code goes.
+
+## What was built (9 Dec 2026, branches `neon-reveal`)
+| step | where | what |
+|---|---|---|
+| 1 | LIB_SHADERS `shaders/neon_bright.fs`, `shaders/neon_reveal.fs`, `examples/neon_reveal_example.livecodescript` | the shaders; a still scene with the 5 wipes, progress bar (drag, Left/Right), Space plays a reveal, G glow on/off |
+| 2 | bridge `testbench/xt3d_testBench_lib_mcp.livecodescript` | `xbShrink` (glow off = the very same call as before), `xbNeonLoad/Free`, `Neon.Reveal pProgress, pWipe, pKey`, `Neon.Glow pOn, pStrength`, `Neon.State()`; global `gNeonOff` true pins the old picture. Constants kNeonSigma 2, kNeonStrength 1.6, kNeonSoft 0.15 |
+| 3 | LIB_LOADING_SCREEN `lib_loading` | `Loading.Wipe pName`; `Loading.SetGlow` dispatches Neon.Reveal to the game's card (0 at the reveal's start, the reveal's own curve, 1 at Done / Stop / skip) |
+| 4 | xtalk_py `native/xt3d_testbench_host.py`; LIB_GIF `gif_log.py` | the Python twin shrinks through the bench's `xbShrink` (one source); `neon: on/off` (default off), rows say "+ xt3d neon shader"; logs NEON_TRY_ON / NEON_TRY_OFF_12_09_2026-0001 (3 games each) |
+| 5 | Vibecode3D Engine 1 (+ regenerated `vibe_engine_xt3d`) | XT stand-in: glow off at 0, then opacity 1/4, 2/4, 3/4, 4/4 of the preset's (or 160) with the reveal; stays on. `Neon.Glow false` = the game keeps its own glow |
+
+Tests: OXT-BEYOND/tests/t84_neon_reveal.txt 17 checks x 2 engines; t68 + t69 still 114/114. The radial wipe starts at the
+player's spot (Meadow Marsh: just under the middle); no player found or first person: the middle.
+Costs: xRay ~1-2 ms a frame in the Python engine (GIF log timings). XT: the stand-in turns LiveCode's outerGlow ON in
+every game after a reveal (his answer "stays on") and the glow costs speed there; `Neon.Glow false` in a slow game
+keeps its own setting.
+Not yet: tried by the owner; installed copies (V:) need LIB_SHADERS/shaders packed beside the bench or the pass is
+quietly off there.
