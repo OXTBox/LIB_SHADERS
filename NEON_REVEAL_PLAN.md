@@ -75,3 +75,10 @@ Then f1-07: a neon setting per game and the galleries recorded again.
 2. After the reveal: does the glow stay on, or go back to the game's own glow setting?
 3. The LiveCode engine (no shaders): the simple stand-in, or nothing?
 4. Strength: a soft halo (like the Vectrex preset) or bright neon tubes?
+
+## His answers (9 Dec 2026)
+1. Wipes: go with the suggestion: radial as the default, then clock, diamonds, noise (bars/linear as the fifth).
+2. After the reveal the glow STAYS ON.
+3. LiveCode engine (XT, Game Player): the SIMPLE STAND-IN (glow switches on at the end of the reveal, opacity in 4 steps). Step 5 is in.
+4. Strength: SOFT, like the Vectrex preset (a soft halo, not bright neon tubes).
+Building now: steps 1-5 on branch neon-reveal (LIB_SHADERS) and same-named branches where code goes.
